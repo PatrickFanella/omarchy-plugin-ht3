@@ -37,7 +37,7 @@ No pip packages, elevated privileges, GTK window, network access or system servi
 Install and enable the plugin:
 
 ```bash
-omarchy plugin add https://github.com/subculture-collective/omarchy-plugin-ht3.git --enable
+omarchy plugin add https://github.com/PatrickFanella/omarchy-plugin-ht3.git --enable
 ```
 
 The installer clones and validates the repository and adds the widget to the right side of the current bar without replacing the bar. If the plugin is installed but disabled:
