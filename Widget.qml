@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 import qs.Ui as Ui
 import qs.Commons
+import qs.Commons as Commons
 
 Ui.Panel {
   id: root
@@ -16,7 +17,7 @@ Ui.Panel {
 
   property var headphones: []
   property string address: ""
-  property var state: ({ connected: false })
+  property var deviceState: ({ connected: false })
   property bool busy: false
   property bool ready: false
   property string message: "Open to connect headphone controls"
@@ -38,8 +39,8 @@ Ui.Panel {
     return null
   }
   readonly property bool hasVolume: !!(sink && sink.audio)
-  readonly property bool hasEq: state.connected === true && Array.isArray(state.eq) && state.spatial === false
-  readonly property bool hasMode: state.connected === true && typeof state.mode === "string"
+  readonly property bool hasEq: deviceState.connected === true && Array.isArray(deviceState.eq) && deviceState.spatial === false
+  readonly property bool hasMode: deviceState.connected === true && typeof deviceState.mode === "string"
   PwObjectTracker { objects: root.sinks }
 
   function request(action, args) {
@@ -68,22 +69,22 @@ Ui.Panel {
       var response = JSON.parse(line)
       watchdog.stop()
       busy = false
-      state = response.state || { connected: false }
+      deviceState = response.state || { connected: false }
       if (response.devices) {
         headphones = response.devices
         if (!headphones.some(function(d) { return d.address === root.address }))
           address = headphones.length ? headphones[0].address : ""
       }
       if (response.ok && response.action === "eq") dirty = false
-      if (!dirty && Array.isArray(state.eq)) draft = state.eq.slice()
+      if (!dirty && Array.isArray(deviceState.eq)) draft = deviceState.eq.slice()
       message = response.ok
-        ? (state.connected ? "Connected · changes confirmed by headphones" : (address ? "Ready to connect controls" : "Pair your TOZO HT3 in Bluetooth settings"))
+        ? (deviceState.connected ? "Connected · changes confirmed by headphones" : (address ? "Ready to connect controls" : "Pair your TOZO HT3 in Bluetooth settings"))
         : response.error
       if (response.ok && response.action === "devices" && headphones.length === 1)
         request("connect", { address: address })
     } catch (error) {
       busy = false
-      state = { connected: false }
+      deviceState = { connected: false }
       message = "Could not read headphone controls. Close and reopen to retry."
     }
   }
@@ -97,7 +98,7 @@ Ui.Panel {
       helper.running = false
       watchdog.stop()
       busy = false
-      state = { connected: false }
+      deviceState = { connected: false }
     }
   }
 
@@ -115,7 +116,7 @@ Ui.Panel {
     onExited: function(code) {
       root.ready = false
       root.busy = false
-      root.state = { connected: false }
+      root.deviceState = { connected: false }
       watchdog.stop()
       if (root.opened) root.message = "Headphone helper stopped. Close and reopen to retry."
     }
@@ -127,14 +128,14 @@ Ui.Panel {
     onTriggered: {
       helper.running = false
       root.busy = false
-      root.state = { connected: false }
+      root.deviceState = { connected: false }
       root.message = "Headphone request timed out. Close and reopen to retry."
     }
   }
 
   Timer {
     interval: 30000
-    running: root.opened && root.state.connected === true
+    running: root.opened && root.deviceState.connected === true
     repeat: true
     onTriggered: if (!root.busy) root.request("refresh")
   }
@@ -178,14 +179,14 @@ Ui.Panel {
 
           Label {
             text: "TOZO HT3"
-            color: Color.foreground
+            color: Commons.Color.foreground
             font.pixelSize: Style.space(24)
             font.bold: true
           }
           Label {
             Layout.fillWidth: true
             text: root.message
-            color: Color.foreground
+            color: Commons.Color.foreground
             opacity: 0.75
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
@@ -196,27 +197,27 @@ Ui.Panel {
               Layout.fillWidth: true
               model: root.headphones
               textRole: "name"
-              enabled: !root.busy && !root.state.connected
+              enabled: !root.busy && !root.deviceState.connected
               onActivated: function(index) {
                 root.address = root.headphones[index].address
                 root.dirty = false
               }
             }
             Button {
-              text: root.state.connected ? "Refresh" : "Connect"
+              text: root.deviceState.connected ? "Refresh" : "Connect"
               enabled: root.ready && !root.busy && root.address !== ""
-              onClicked: root.request(root.state.connected ? "refresh" : "connect", { address: root.address })
+              onClicked: root.request(root.deviceState.connected ? "refresh" : "connect", { address: root.address })
             }
           }
           Label {
-            text: typeof root.state.battery === "number" ? "Battery  " + root.state.battery + "%" : "Battery  —"
-            color: Color.foreground
+            text: typeof root.deviceState.battery === "number" ? "Battery  " + root.deviceState.battery + "%" : "Battery  —"
+            color: Commons.Color.foreground
           }
-          Rectangle { Layout.fillWidth: true; height: 1; color: Color.foreground; opacity: 0.15 }
+          Rectangle { Layout.fillWidth: true; height: 1; color: Commons.Color.foreground; opacity: 0.15 }
           RowLayout {
             Layout.fillWidth: true
-            Label { text: "HEADPHONE VOLUME"; color: Color.foreground; font.bold: true; Layout.fillWidth: true }
-            Label { text: root.hasVolume ? Math.round(root.sink.audio.volume * 100) + "%" : "Offline"; color: Color.foreground }
+            Label { text: "HEADPHONE VOLUME"; color: Commons.Color.foreground; font.bold: true; Layout.fillWidth: true }
+            Label { text: root.hasVolume ? Math.round(root.sink.audio.volume * 100) + "%" : "Offline"; color: Commons.Color.foreground }
           }
           RowLayout {
             Layout.fillWidth: true
@@ -239,11 +240,11 @@ Ui.Panel {
             text: "Connect HT3 audio in Bluetooth settings to adjust its volume."
             Layout.fillWidth: true
             wrapMode: Text.Wrap
-            color: Color.foreground
+            color: Commons.Color.foreground
             opacity: 0.65
           }
-          Rectangle { Layout.fillWidth: true; height: 1; color: Color.foreground; opacity: 0.15 }
-          Label { text: "NOISE CONTROL"; color: Color.foreground; font.bold: true }
+          Rectangle { Layout.fillWidth: true; height: 1; color: Commons.Color.foreground; opacity: 0.15 }
+          Label { text: "NOISE CONTROL"; color: Commons.Color.foreground; font.bold: true }
           RowLayout {
             Layout.fillWidth: true
             Repeater {
@@ -252,7 +253,7 @@ Ui.Panel {
                 required property var modelData
                 Layout.fillWidth: true
                 text: modelData.name
-                highlighted: root.state.mode === modelData.mode
+                highlighted: root.deviceState.mode === modelData.mode
                 enabled: root.hasMode && !root.busy
                 onClicked: root.request("mode", { mode: modelData.mode })
                 Accessible.name: "Noise control: " + modelData.name
@@ -260,14 +261,14 @@ Ui.Panel {
             }
           }
           Label {
-            text: root.hasMode ? "Current mode: " + root.state.mode : "Connect controls to read the current mode."
-            color: Color.foreground
+            text: root.hasMode ? "Current mode: " + root.deviceState.mode : "Connect controls to read the current mode."
+            color: Commons.Color.foreground
             opacity: 0.65
           }
-          Rectangle { Layout.fillWidth: true; height: 1; color: Color.foreground; opacity: 0.15 }
+          Rectangle { Layout.fillWidth: true; height: 1; color: Commons.Color.foreground; opacity: 0.15 }
           RowLayout {
             Layout.fillWidth: true
-            Label { text: "HARDWARE EQ"; color: Color.foreground; font.bold: true; Layout.fillWidth: true }
+            Label { text: "HARDWARE EQ"; color: Commons.Color.foreground; font.bold: true; Layout.fillWidth: true }
             Button {
               text: "Flat"
               enabled: root.hasEq && !root.busy
@@ -275,8 +276,8 @@ Ui.Panel {
             }
           }
           Label {
-            text: root.state.spatial === true ? "Turn off spatial audio in the TOZO app to use hardware EQ." : "−5 to +5 dB · edits apply together"
-            color: Color.foreground
+            text: root.deviceState.spatial === true ? "Turn off spatial audio in the TOZO app to use hardware EQ." : "−5 to +5 dB · edits apply together"
+            color: Commons.Color.foreground
             opacity: 0.65
             Layout.fillWidth: true
             wrapMode: Text.Wrap
@@ -295,7 +296,7 @@ Ui.Panel {
                 Label {
                   Layout.alignment: Qt.AlignHCenter
                   text: (root.draft[parent.index] / 10).toFixed(1)
-                  color: Color.foreground
+                  color: Commons.Color.foreground
                   font.pixelSize: Style.space(11)
                 }
                 Slider {
@@ -311,7 +312,7 @@ Ui.Panel {
                 Label {
                   Layout.alignment: Qt.AlignHCenter
                   text: root.frequencies[parent.index]
-                  color: Color.foreground
+                  color: Commons.Color.foreground
                   font.pixelSize: Style.space(10)
                 }
               }
@@ -327,8 +328,8 @@ Ui.Panel {
             }
             Button {
               text: "Revert edits"
-              enabled: root.dirty && Array.isArray(root.state.eq) && !root.busy
-              onClicked: { root.draft = root.state.eq.slice(); root.dirty = false }
+              enabled: root.dirty && Array.isArray(root.deviceState.eq) && !root.busy
+              onClicked: { root.draft = root.deviceState.eq.slice(); root.dirty = false }
             }
           }
         }

@@ -28,7 +28,7 @@ The preview above is an edited desktop capture with a title and background added
 
 Requirements:
 
-- Omarchy 4.0.4 or newer with Quickshell.
+- Omarchy 4.6 with Quickshell.
 - BlueZ (`bluetoothctl`), PipeWire and `/usr/bin/python3`.
 - An HT3 already paired through the normal Bluetooth settings.
 
@@ -82,7 +82,7 @@ The plugin stores no settings, credentials or files outside its installation dir
 
 ## Contributing
 
-Report bugs and request features in [GitHub issues](https://github.com/subculture-collective/omarchy-plugin-ht3/issues). Send code as pull requests on GitHub against `main`. CI runs the helper tests, compiles the helper, validates the plugin and lints the QML against Omarchy 4.0.4 on every pull request. On an Omarchy system, run the same checks with:
+Report bugs and request features in [GitHub issues](https://github.com/subculture-collective/omarchy-plugin-ht3/issues). Send code as pull requests on GitHub against `main`. CI runs the helper tests, compiles the helper, validates the plugin and lints the QML against Omarchy 4.6.1 on every pull request. On an Omarchy system, run the same checks with:
 
 ```bash
 mise run test
